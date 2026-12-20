@@ -1,9 +1,9 @@
 {
   "id": "snake",
   "name": "Würmchen",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "web-static",
   "entry": "index.html",
   "description": "Klassisches Würmchen-Spiel – friss Futter und werde nicht zu lang.",
-  "icon": "🐍"
+  "icon": "🪱"
 }

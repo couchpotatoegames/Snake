@@ -1,0 +1,9 @@
+{
+  "id": "snake",
+  "name": "Snake",
+  "version": "1.0.0",
+  "type": "web-static",
+  "entry": "index.html",
+  "description": "Klassisches Snake wie auf dem Nokia – friss Futter und werde nicht zu lang.",
+  "icon": "🐍"
+}

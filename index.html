@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snake</title>
+  <style>
+    :root{
+      --bg:#dfe8d2;
+      --shell:#5b6a57;
+      --shell2:#445044;
+      --screen:#9bbc0f;
+      --screen2:#8bac0f;
+      --px:#243b1a;
+      --px-dim:#5d7a2c;
+      --btn:#2f3a31;
+      --btn-hi:#3f4d42;
+      --btn-txt:#f2f6ea;
+      --accent:#cfe07a;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      margin:0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      color:#1e2a1a;
+      background:
+        radial-gradient(900px 500px at 50% -10%, #eef5e4 0%, transparent 65%),
+        linear-gradient(180deg,#e6eed8,#d5e0c7);
+      min-height:100dvh;
+      display:flex;
+      justify-content:center;
+      padding:14px 12px 24px;
+    }
+    .wrap{width:min(520px,100%)}
+    .title{text-align:center;margin:4px 0 10px}
+    .title .logo{font-size:2.2rem;line-height:1}
+    .title h1{margin:4px 0 2px;font-size:1.9rem;letter-spacing:.04em;color:#2c3a28}
+    .title p{margin:0;color:#51614d;font-size:.92rem}
+    .phone{
+      background:linear-gradient(180deg,var(--shell),var(--shell2));
+      border-radius:28px;
+      padding:16px 16px 18px;
+      box-shadow:0 14px 30px rgba(20,30,20,.25), inset 0 1px 0 rgba(255,255,255,.15);
+      border:2px solid #3a4639;
+    }
+    .screen-bezel{
+      background:#7f8b72;
+      border-radius:14px;
+      padding:10px;
+      border:2px solid #3f4b3c;
+      box-shadow:inset 0 2px 8px rgba(0,0,0,.25);
+    }
+    .status{
+      display:flex;justify-content:space-between;gap:8px;align-items:center;
+      color:var(--px);font-weight:700;font-size:.82rem;margin:0 2px 6px;
+      text-transform:uppercase;letter-spacing:.03em;
+    }
+    .status span{white-space:nowrap}
+    .screen{
+      background:var(--screen);
+      border:3px solid #6f8e2a;
+      border-radius:6px;
+      padding:6px;
+      box-shadow:inset 0 0 0 2px rgba(36,59,26,.12);
+    }
+    canvas{
+      width:100%;
+      aspect-ratio:1/1;
+      display:block;
+      image-rendering:pixelated;
+      image-rendering:crisp-edges;
+      background:var(--screen2);
+      border-radius:2px;
+    }
+    .msg{
+      min-height:1.2em;
+      margin:8px 2px 0;
+      text-align:center;
+      color:var(--px);
+      font-weight:700;
+      font-size:.86rem;
+      letter-spacing:.02em;
+    }
+    .controls{margin-top:14px}
+    .action-row{display:flex;gap:10px;justify-content:center;margin-bottom:12px}
+    .btn{
+      appearance:none;border:0;border-radius:14px;
+      background:linear-gradient(180deg,var(--btn-hi),var(--btn));
+      color:var(--btn-txt);
+      font:inherit;font-weight:800;
+      min-height:48px;min-width:48px;
+      padding:10px 16px;
+      cursor:pointer;
+      box-shadow:0 4px 0 #1f2721, 0 6px 10px rgba(0,0,0,.2);
+      user-select:none;touch-action:manipulation;
+    }
+    .btn:active,.btn.pressed{transform:translateY(2px);box-shadow:0 2px 0 #1f2721, 0 3px 6px rgba(0,0,0,.2)}
+    .btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+    .btn.small{min-width:110px;font-size:.9rem}
+    .dpad{
+      width:min(260px,100%);
+      margin:0 auto;
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      grid-template-rows:repeat(3,72px);
+      gap:10px;
+      align-items:stretch;
+      justify-items:stretch;
+    }
+    .dpad .btn{
+      font-size:1.7rem;line-height:1;
+      border-radius:18px;
+      display:flex;align-items:center;justify-content:center;
+      padding:0;
+    }
+    .dpad .up{grid-column:2;grid-row:1}
+    .dpad .left{grid-column:1;grid-row:2}
+    .dpad .down{grid-column:2;grid-row:2}
+    .dpad .right{grid-column:3;grid-row:2}
+    .dpad .center{
+      grid-column:2;grid-row:3;
+      font-size:.75rem;color:#b8c4b2;display:flex;align-items:center;justify-content:center;
+      text-transform:uppercase;letter-spacing:.08em;
+    }
+    .hint{text-align:center;color:#53624f;font-size:.8rem;margin-top:12px}
+    @media (max-width:420px){
+      .phone{padding:12px}
+      .dpad{grid-template-rows:repeat(3,64px);gap:8px}
+      .btn.small{min-width:96px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="title">
+      <div class="logo">🐍</div>
+      <h1>Snake</h1>
+      <p>Klassisch wie auf dem Nokia</p>
+    </div>
+
+    <div class="phone">
+      <div class="screen-bezel">
+        <div class="status">
+          <span>Punkte: <strong id="score">0</strong></span>
+          <span>Rekord: <strong id="high">0</strong></span>
+        </div>
+        <div class="screen">
+          <canvas id="game" width="240" height="240" aria-label="Snake Spielfeld" role="img"></canvas>
+        </div>
+        <div class="msg" id="msg">Drücke Start</div>
+      </div>
+
+      <div class="controls">
+        <div class="action-row">
+          <button class="btn small" id="btnStart" type="button">Start</button>
+          <button class="btn small" id="btnReset" type="button">Neu</button>
+        </div>
+
+        <div class="dpad" aria-label="Steuerung">
+          <button class="btn up" id="btnUp" type="button" aria-label="Hoch">▲</button>
+          <button class="btn left" id="btnLeft" type="button" aria-label="Links">◀</button>
+          <button class="btn down" id="btnDown" type="button" aria-label="Runter">▼</button>
+          <button class="btn right" id="btnRight" type="button" aria-label="Rechts">▶</button>
+          <div class="center">Tasten</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hint">Tastatur: Pfeiltasten/WASD · Leertaste = Pause</div>
+  </div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const scoreEl = document.getElementById('score');
+  const highEl = document.getElementById('high');
+  const msgEl = document.getElementById('msg');
+  const startBtn = document.getElementById('btnStart');
+
+  const COLS = 20;
+  const ROWS = 20;
+  const CELL = canvas.width / COLS;
+  const STORAGE_KEY = 'snake_highscore_v1';
+
+  let snake, dir, nextDir, food, score, high, running, paused, dead, timer, tickMs;
+
+  function loadHigh(){
+    try { return Math.max(0, parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0); }
+    catch(e){ return 0; }
+  }
+  function saveHigh(v){
+    try { localStorage.setItem(STORAGE_KEY, String(v)); } catch(e){}
+  }
+
+  function rndFood(){
+    const used = new Set(snake.map(p => p.x + ',' + p.y));
+    const free = [];
+    for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++) if(!used.has(x+','+y)) free.push({x,y});
+    if(!free.length) return {x:0,y:0};
+    return free[Math.floor(Math.random()*free.length)];
+  }
+
+  function resetState(){
+    const midY = Math.floor(ROWS/2);
+    const midX = Math.floor(COLS/2);
+    snake = [{x:midX, y:midY}, {x:midX-1, y:midY}, {x:midX-2, y:midY}];
+    dir = {x:1, y:0};
+    nextDir = {x:1, y:0};
+    food = rndFood();
+    score = 0;
+    tickMs = 170;
+    dead = false;
+    paused = false;
+    running = false;
+    updateHud();
+    setMsg('Drücke Start');
+    startBtn.textContent = 'Start';
+    draw();
+  }
+
+  function updateHud(){
+    scoreEl.textContent = String(score);
+    highEl.textContent = String(high);
+  }
+  function setMsg(t){ msgEl.textContent = t; }
+
+  function drawCell(x,y,fill){
+    const pad = 1;
+    ctx.fillStyle = fill;
+    ctx.fillRect(x*CELL + pad, y*CELL + pad, CELL - pad*2, CELL - pad*2);
+  }
+
+  function draw(){
+    ctx.fillStyle = '#8bac0f';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    // subtle grid
+    ctx.strokeStyle = 'rgba(36,59,26,0.08)';
+    ctx.lineWidth = 1;
+    for(let i=0;i<=COLS;i++){
+      ctx.beginPath(); ctx.moveTo(i*CELL+0.5,0); ctx.lineTo(i*CELL+0.5,canvas.height); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0,i*CELL+0.5); ctx.lineTo(canvas.width,i*CELL+0.5); ctx.stroke();
+    }
+
+    // food
+    if(food){
+      ctx.fillStyle = '#243b1a';
+      const fx = food.x*CELL, fy = food.y*CELL;
+      const s = CELL/4;
+      ctx.fillRect(fx + s, fy, s*2, s);
+      ctx.fillRect(fx, fy + s, s, s*2);
+      ctx.fillRect(fx + s*3, fy + s, s, s*2);
+      ctx.fillRect(fx + s, fy + s*3, s*2, s);
+      ctx.fillRect(fx + s, fy + s, s*2, s*2);
+    }
+
+    // snake
+    snake.forEach((p, i) => {
+      drawCell(p.x, p.y, i === 0 ? '#1f3517' : '#243b1a');
+      if(i === 0){
+        // eyes
+        ctx.fillStyle = '#9bbc0f';
+        const cx = p.x*CELL, cy = p.y*CELL;
+        if(dir.x === 1){ ctx.fillRect(cx+CELL-6,cy+4,2,2); ctx.fillRect(cx+CELL-6,cy+CELL-6,2,2); }
+        else if(dir.x === -1){ ctx.fillRect(cx+4,cy+4,2,2); ctx.fillRect(cx+4,cy+CELL-6,2,2); }
+        else if(dir.y === -1){ ctx.fillRect(cx+4,cy+4,2,2); ctx.fillRect(cx+CELL-6,cy+4,2,2); }
+        else { ctx.fillRect(cx+4,cy+CELL-6,2,2); ctx.fillRect(cx+CELL-6,cy+CELL-6,2,2); }
+      }
+    });
+
+    if(dead || paused){
+      ctx.fillStyle = 'rgba(155,188,15,0.35)';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle = '#243b1a';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = 'bold 24px monospace';
+      ctx.fillText(dead ? 'GAME OVER' : 'PAUSE', canvas.width/2, canvas.height/2 - 8);
+      ctx.font = '12px monospace';
+      ctx.fillText(dead ? 'Drücke Neu oder Start' : 'Drücke Start', canvas.width/2, canvas.height/2 + 16);
+    }
+  }
+
+  function step(){
+    if(!running || paused || dead) return;
+    dir = nextDir;
+    const head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
+
+    // wall collision
+    if(head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS){
+      return gameOver();
+    }
+    // self collision
+    if(snake.some(p => p.x === head.x && p.y === head.y)){
+      return gameOver();
+    }
+
+    snake.unshift(head);
+    if(head.x === food.x && head.y === food.y){
+      score += 1;
+      if(score > high){ high = score; saveHigh(high); }
+      updateHud();
+      food = rndFood();
+      setMsg('Lecker! +' + score);
+      // speed up a bit
+      if(score % 4 === 0 && tickMs > 80){
+        tickMs -= 10;
+        restartLoop();
+      }
+    } else {
+      snake.pop();
+    }
+    draw();
+  }
+
+  function gameOver(){
+    dead = true;
+    running = false;
+    clearInterval(timer); timer = null;
+    setMsg('Game Over – Punkte: ' + score);
+    startBtn.textContent = 'Start';
+    draw();
+  }
+
+  function restartLoop(){
+    if(timer) clearInterval(timer);
+    timer = setInterval(step, tickMs);
+  }
+
+  function startOrPause(){
+    if(dead){
+      resetState();
+    }
+    if(!running){
+      running = true;
+      paused = false;
+      startBtn.textContent = 'Pause';
+      setMsg('Viel Erfolg!');
+      restartLoop();
+      draw();
+      return;
+    }
+    if(paused){
+      paused = false;
+      startBtn.textContent = 'Pause';
+      setMsg('Weiter!');
+      draw();
+    } else {
+      paused = true;
+      startBtn.textContent = 'Weiter';
+      setMsg('Pause');
+      draw();
+    }
+  }
+
+  function setDirection(nx, ny){
+    if(dead) return;
+    // prevent reversing
+    if(nx === -dir.x && ny === -dir.y) return;
+    // also prevent double-reverse in same tick
+    if(nx === -nextDir.x && ny === -nextDir.y) return;
+    nextDir = {x:nx, y:ny};
+    // start game on first direction press if not running
+    if(!running && !dead){
+      startOrPause();
+    }
+  }
+
+  function bindDirButton(id, x, y){
+    const el = document.getElementById(id);
+    const press = (e) => { e.preventDefault(); el.classList.add('pressed'); setDirection(x,y); };
+    const release = (e) => { e.preventDefault(); el.classList.remove('pressed'); };
+    el.addEventListener('pointerdown', press);
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
+    el.addEventListener('pointerleave', release);
+    el.addEventListener('click', (e) => e.preventDefault());
+  }
+
+  bindDirButton('btnUp', 0, -1);
+  bindDirButton('btnDown', 0, 1);
+  bindDirButton('btnLeft', -1, 0);
+  bindDirButton('btnRight', 1, 0);
+
+  startBtn.addEventListener('click', (e)=>{ e.preventDefault(); startOrPause(); });
+  document.getElementById('btnReset').addEventListener('click', (e)=>{
+    e.preventDefault();
+    clearInterval(timer); timer = null;
+    resetState();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].includes(k)){
+      e.preventDefault();
+    }
+    if(k === 'arrowup' || k === 'w') setDirection(0,-1);
+    else if(k === 'arrowdown' || k === 's') setDirection(0,1);
+    else if(k === 'arrowleft' || k === 'a') setDirection(-1,0);
+    else if(k === 'arrowright' || k === 'd') setDirection(1,0);
+    else if(k === ' '){ startOrPause(); }
+  }, {passive:false});
+
+  high = loadHigh();
+  resetState();
+})();
+</script>
+</body>
+</html>

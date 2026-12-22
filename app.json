@@ -1,7 +1,7 @@
 {
   "id": "snake",
   "name": "Würmchen",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "type": "web-static",
   "entry": "index.html",
   "description": "Friss das Futter und werde immer länger.",
